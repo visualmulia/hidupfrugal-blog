@@ -1,12 +1,14 @@
 ---
 title: "Perbandingan Belanja Mingguan vs Bulanan: Mana yang Lebih Hemat?"
-date: "2026-10-29"
-author: "Admin"
-featured_image: ""
+date: 2026-10-29
+author: Admin
+featured_image: /images/uploads/weekly-vs-monthly-grocery-planning-3.png
+description: Simak perbandingan belanja mingguan vs bulanan untuk menentukan
+  mana yang lebih hemat. Temukan tips cerdas mengatur pengeluaran belanja agar
+  budget tetap aman.
 tags:
-  - "Belanja Hemat"
-  - "Keuangan Pribadi"
-description: "Simak perbandingan belanja mingguan vs bulanan untuk menentukan mana yang lebih hemat. Temukan tips cerdas mengatur pengeluaran belanja agar budget tetap aman."
+  - Belanja Hemat
+  - Keuangan Pribadi
 ---
 
 ## Pendahuluan
