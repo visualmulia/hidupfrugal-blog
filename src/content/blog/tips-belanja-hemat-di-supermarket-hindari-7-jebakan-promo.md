@@ -1,12 +1,13 @@
 ---
 title: "Tips Belanja Hemat di Supermarket: Hindari 7 Jebakan Promo yang Bikin Boros"
-date: "2026-10-08"
-author: "Admin"
-featured_image: ""
+date: 2026-10-08
+author: Admin
+featured_image: /images/uploads/smart-supermarket-shopping-tips-2.png
+description: Tips belanja hemat di supermarket dengan menghindari 7 jebakan
+  promo. Pelajari strategi cerdas mengelola anggaran dan hindari impulse buying.
 tags:
-  - "Belanja Hemat"
-  - "Supermarket"
-description: "Tips belanja hemat di supermarket dengan menghindari 7 jebakan promo. Pelajari strategi cerdas mengelola anggaran dan hindari impulse buying."
+  - Belanja Hemat
+  - Supermarket
 ---
 
 ## Mengapa Promo Supermarket Sering Menjebak?
