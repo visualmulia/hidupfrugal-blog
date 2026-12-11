@@ -1,0 +1,1530 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+	title="Alat Hemat & Kalkulator Keuangan - HidupFrugal"
+	description="Lima alat interaktif gratis untuk mengatur gaji bulanan, mendeteksi kebocoran jajan, menghitung dana darurat, checklist belanja dapur hemat, dan cek kondisi keuanganmu dalam 30 detik.">
+
+	<section class="tools-hero">
+		<div class="container tools-hero-inner">
+			<span class="tools-pill">ALAT HEMAT HIDUPFRUGAL &bull; GRATIS &amp; TANPA LOGIN</span>
+			<h1>Hitung Cepat Sebelum Uangnya Keburu Lewat.</h1>
+			<p class="tools-lead">
+				Nggak perlu buka spreadsheet yang bikin pusing. Pilih alat di bawah untuk membagi gaji realistis, mengecek kebocoran jajan harian, menghitung dana darurat, atau langsung checklist belanja dapur di HP.
+			</p>
+
+			<div class="tools-tabs" role="tablist" aria-label="Pilih Alat Hemat">
+				<button type="button" class="tool-tab is-active" data-tab="peta-gaji" role="tab" aria-selected="true">
+					<span class="tab-emoji">📊</span>
+					<span>Peta Gaji</span>
+				</button>
+				<button type="button" class="tool-tab" data-tab="kebocoran" role="tab" aria-selected="false">
+					<span class="tab-emoji">☕</span>
+					<span>Kebocoran Halus</span>
+				</button>
+				<button type="button" class="tool-tab" data-tab="dana-darurat" role="tab" aria-selected="false">
+					<span class="tab-emoji">🛡️</span>
+					<span>Dana Darurat &amp; Nabung</span>
+				</button>
+				<button type="button" class="tool-tab" data-tab="belanja-hemat" role="tab" aria-selected="false">
+					<span class="tab-emoji">🛒</span>
+					<span>Checklist Belanja</span>
+				</button>
+				<button type="button" class="tool-tab" data-tab="cek-kondisi" role="tab" aria-selected="false">
+					<span class="tab-emoji">🧭</span>
+					<span>Cek Kondisi 30 Detik</span>
+				</button>
+			</div>
+		</div>
+	</section>
+
+	<section class="tools-workspace">
+		<div class="container workspace-container">
+
+			<!-- TAB 1: PETA GAJI & ANGGARAN -->
+			<div id="panel-peta-gaji" class="tool-panel is-active" role="tabpanel">
+				<div class="panel-header">
+					<div>
+						<span class="panel-kicker">ALAT 01 &bull; ANGGARAN BULANAN</span>
+						<h2>Kalkulator Peta Gaji &amp; Amplop Otomatis</h2>
+						<p>Masukkan pemasukan bersih sebulan, sesuaikan kondisi tinggalmu, lalu lihat pembagian pos yang masuk akal buat dijalankan.</p>
+					</div>
+				</div>
+
+				<div class="tool-grid">
+					<div class="control-card">
+						<div class="field-group">
+							<label for="salary-input" class="field-label">Pemasukan Bersih per Bulan (Rp)</label>
+							<input id="salary-input" type="number" min="500000" step="100000" value="4000000" class="number-input" />
+							<div class="preset-row">
+								<button type="button" class="preset-btn" data-salary="2500000">Rp 2,5 jt</button>
+								<button type="button" class="preset-btn" data-salary="3000000">Rp 3 jt</button>
+								<button type="button" class="preset-btn is-selected" data-salary="4000000">Rp 4 jt</button>
+								<button type="button" class="preset-btn" data-salary="6000000">Rp 6 jt</button>
+								<button type="button" class="preset-btn" data-salary="10000000">Rp 10 jt</button>
+							</div>
+						</div>
+
+						<div class="field-group">
+							<label for="household-select" class="field-label">Situasi Hidup Sekarang</label>
+							<select id="household-select" class="select-input">
+								<option value="kos">Anak Kos / Lajang Mandiri</option>
+								<option value="pasangan">Pasangan Muda (Belum Ada Anak)</option>
+								<option value="keluarga">Keluarga dengan Anak</option>
+							</select>
+						</div>
+
+						<div class="field-group">
+							<label class="field-label">Pola Pembagian Anggaran</label>
+							<div class="scheme-grid">
+								<button type="button" class="scheme-btn is-active" data-scheme="50-30-20">
+									<strong>50 / 30 / 20</strong>
+									<span>Seimbang</span>
+								</button>
+								<button type="button" class="scheme-btn" data-scheme="70-20-10">
+									<strong>70 / 20 / 10</strong>
+									<span>Gaji Pas / UMR</span>
+								</button>
+								<button type="button" class="scheme-btn" data-scheme="60-15-25">
+									<strong>60 / 15 / 25</strong>
+									<span>Kebut Nabung</span>
+								</button>
+							</div>
+						</div>
+					</div>
+
+					<div class="result-card">
+						<div class="result-top">
+							<div>
+								<span class="result-caption">Estimasi Peta Bulanan</span>
+								<div id="salary-total-display" class="result-big">Rp 4.000.000</div>
+							</div>
+							<button type="button" id="copy-budget-btn" class="copy-btn">Salin Rencana</button>
+						</div>
+
+						<div class="alloc-bar" aria-label="Proporsi anggaran">
+							<div id="bar-needs" class="bar-seg seg-needs" style="width: 50%"></div>
+							<div id="bar-wants" class="bar-seg seg-wants" style="width: 30%"></div>
+							<div id="bar-save" class="bar-seg seg-save" style="width: 20%"></div>
+						</div>
+
+						<div class="bucket-list">
+							<div class="bucket-item">
+								<div class="bucket-head">
+									<span class="dot dot-needs"></span>
+									<span id="label-needs">Kebutuhan Wajib (50%)</span>
+									<strong id="val-needs">Rp 2.000.000</strong>
+								</div>
+								<p id="sub-needs" class="bucket-sub"></p>
+							</div>
+							<div class="bucket-item">
+								<div class="bucket-head">
+									<span class="dot dot-wants"></span>
+									<span id="label-wants">Keinginan &amp; Jajan (30%)</span>
+									<strong id="val-wants">Rp 1.200.000</strong>
+								</div>
+								<p id="sub-wants" class="bucket-sub"></p>
+							</div>
+							<div class="bucket-item">
+								<div class="bucket-head">
+									<span class="dot dot-save"></span>
+									<span id="label-save">Tabungan &amp; Masa Depan (20%)</span>
+									<strong id="val-save">Rp 800.000</strong>
+								</div>
+								<p id="sub-save" class="bucket-sub"></p>
+							</div>
+						</div>
+
+						<div class="tool-links-footer">
+							<span>Bacaan pelengkap:</span>
+							<a href="/blog/panduan-membuat-anggaran-bulanan-metode-50-30-20">Metode 50/30/20</a>
+							<a href="/blog/cara-mengatur-gaji-3-juta-untuk-belanja-bulanan-dan-tabungan">Atur Gaji 3 Juta</a>
+							<a href="/blog/tips-mengatur-keuangan-rumah-tangga-dengan-gaji-umr">Keuangan Gaji UMR</a>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- TAB 2: KEBOCORAN HALUS -->
+			<div id="panel-kebocoran" class="tool-panel" role="tabpanel" hidden>
+				<div class="panel-header">
+					<div>
+						<span class="panel-kicker">ALAT 02 &bull; LATTE FACTOR INDONESIA</span>
+						<h2>Cek Kebocoran Halus Pengeluaran Receh</h2>
+						<p>Bukan soal melarang kamu menikmati hidup—alat ini cuma membantu melihat uang kecil mana yang diam-diam menggerus tabunganmu setahun ke depan.</p>
+					</div>
+				</div>
+
+				<div class="tool-grid">
+					<div class="control-card">
+						<div class="slider-group">
+							<div class="slider-head">
+								<label for="leak-coffee">Minuman kekinian / kopi / jajan sore</label>
+								<strong id="leak-coffee-val">Rp 25.000 &times; 3x / mgg</strong>
+							</div>
+							<div class="dual-inputs">
+								<input id="leak-coffee-price" type="number" min="0" step="5000" value="25000" class="mini-input" aria-label="Harga minuman kekinian" />
+								<input id="leak-coffee" type="range" min="0" max="14" value="3" class="range-input" />
+							</div>
+						</div>
+
+						<div class="slider-group">
+							<div class="slider-head">
+								<label for="leak-delivery">Ongkir + biaya layanan app pesan antar</label>
+								<strong id="leak-delivery-val">Rp 15.000 &times; 4x / mgg</strong>
+							</div>
+							<div class="dual-inputs">
+								<input id="leak-delivery-price" type="number" min="0" step="2500" value="15000" class="mini-input" aria-label="Biaya ongkir per order" />
+								<input id="leak-delivery" type="range" min="0" max="14" value="4" class="range-input" />
+							</div>
+						</div>
+
+						<div class="slider-group">
+							<div class="slider-head">
+								<label for="leak-sub">Langganan aplikasi / streaming jarang dibuka (per bulan)</label>
+								<strong id="leak-sub-val">Rp 120.000 / bln</strong>
+							</div>
+							<input id="leak-sub" type="range" min="0" max="500000" step="10000" value="120000" class="range-input" />
+						</div>
+
+						<div class="slider-group">
+							<div class="slider-head">
+								<label for="leak-impulse">Checkout promo kecil / rokok / camilan mingguan</label>
+								<strong id="leak-impulse-val">Rp 50.000 / mgg</strong>
+							</div>
+							<input id="leak-impulse" type="range" min="0" max="300000" step="10000" value="50000" class="range-input" />
+						</div>
+					</div>
+
+					<div class="result-card">
+						<span class="result-caption">Total Kebocoran Tanpa Terasa</span>
+						<div id="leak-month" class="result-big text-amber">Rp 896.000 / bulan</div>
+
+						<div class="stat-trio">
+							<div class="stat-box">
+								<span>Dalam 1 Tahun</span>
+								<strong id="leak-year">Rp 10.752.000</strong>
+							</div>
+							<div class="stat-box">
+								<span>Dalam 5 Tahun (Kas)</span>
+								<strong id="leak-5year">Rp 53.760.000</strong>
+							</div>
+							<div class="stat-box stat-highlight">
+								<span>Jika Diputar 5%/thn*</span>
+								<strong id="leak-invest">Rp 60.870.000</strong>
+							</div>
+						</div>
+
+						<div id="leak-insight" class="insight-box"></div>
+						<p class="disclaimer-tiny">*Simulasi 5% per tahun bersifat ilustratif konservatif (setara kisaran historis instrumen pasar uang/SBN), bukan jaminan imbal hasil tetap.</p>
+
+						<div class="tool-links-footer">
+							<span>Mulai rapikan pelan-pelan:</span>
+							<a href="/blog/cara-menerapkan-gaya-hidup-minimalis-untuk-hemat-uang">Hidup Minimalis</a>
+							<a href="/blog/rekomendasi-investasi-reksadana-modal-kecil-untuk-pemula">Reksadana Modal Kecil</a>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- TAB 3: DANA DARURAT & TARGET NABUNG -->
+			<div id="panel-dana-darurat" class="tool-panel" role="tabpanel" hidden>
+				<div class="panel-header">
+					<div>
+						<span class="panel-kicker">ALAT 03 &bull; BANTALAN KEAMANAN</span>
+						<h2>Kalkulator Dana Darurat &amp; Target Nabung</h2>
+						<p>Hitung seberapa tebal sabuk pengaman finansialmu dan berapa lama waktu yang dibutuhkan untuk mengejar target tabungan tertentu.</p>
+					</div>
+				</div>
+
+				<div class="dual-tool-cols">
+					<div class="control-card">
+						<h3>A. Cek Dana Darurat Ideal</h3>
+						<div class="field-group">
+							<label for="ef-expense" class="field-label">Pengeluaran Wajib per Bulan (makan, kos/rumah, listrik, cicilan)</label>
+							<input id="ef-expense" type="number" min="500000" step="100000" value="2500000" class="number-input" />
+						</div>
+						<div class="field-group">
+							<label for="ef-status" class="field-label">Status Tanggungan</label>
+							<select id="ef-status" class="select-input">
+								<option value="6">Lajang / Tanpa Tanggungan (Ideal 6&times;)</option>
+								<option value="9">Menikah Belum Punya Anak (Ideal 9&times;)</option>
+								<option value="12">Menikah dengan Anak / Tanggungan (Ideal 12&times;)</option>
+							</select>
+						</div>
+						<div class="mini-result-panel">
+							<div>
+								<span>Target Awal Biar Napas (3&times;)</span>
+								<strong id="ef-starter">Rp 7.500.000</strong>
+							</div>
+							<div>
+								<span>Target Ideal Penuh</span>
+								<strong id="ef-ideal" class="text-emerald">Rp 15.000.000</strong>
+							</div>
+						</div>
+						<p class="panel-note">Tip: jangan kaget lihat angka ideal. Kejar target awal <strong>3 bulan</strong> dulu di rekening terpisah atau reksadana pasar uang yang cair cepat.</p>
+						<div class="tool-links-footer">
+							<a href="/blog/tips-menabung-darurat-untuk-persiapan-masa-krisis">Panduan Dana Darurat &rarr;</a>
+						</div>
+					</div>
+
+					<div class="control-card">
+						<h3>B. Simulasi Target Tabungan</h3>
+						<div class="field-group">
+							<label for="goal-target" class="field-label">Target Uang yang Ingin Dikumpulkan (Rp)</label>
+							<input id="goal-target" type="number" min="500000" step="500000" value="10000000" class="number-input" />
+							<div class="preset-row">
+								<button type="button" class="goal-preset-btn" data-goal="5000000">Rp 5 jt</button>
+								<button type="button" class="goal-preset-btn is-selected" data-goal="10000000">Rp 10 jt</button>
+								<button type="button" class="goal-preset-btn" data-goal="25000000">Rp 25 jt</button>
+							</div>
+						</div>
+						<div class="field-group">
+							<label for="goal-monthly" class="field-label">Kemampuan Sisih per Bulan (Rp)</label>
+							<input id="goal-monthly" type="number" min="50000" step="50000" value="850000" class="number-input" />
+						</div>
+						<div class="mini-result-panel">
+							<div>
+								<span>Estimasi Waktu Tercapai</span>
+								<strong id="goal-duration" class="text-emerald">12 Bulan</strong>
+							</div>
+							<div>
+								<span>Setara Sisih Harian</span>
+								<strong id="goal-daily">Rp 28.333 / hari</strong>
+							</div>
+						</div>
+						<p id="goal-note" class="panel-note"></p>
+						<div class="tool-links-footer">
+							<a href="/blog/cara-menabung-10-juta-dalam-setahun-secara-konsisten">Trik Konsisten Nabung 10 Juta &rarr;</a>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- TAB 4: CHECKLIST BELANJA & MENU HEMAT -->
+			<div id="panel-belanja-hemat" class="tool-panel" role="tabpanel" hidden>
+				<div class="panel-header">
+					<div>
+						<span class="panel-kicker">ALAT 04 &bull; SIAP PAKAI DI PASAR</span>
+						<h2>Checklist Belanja &amp; Dapur Hemat Mingguan</h2>
+						<p>Pilih porsi dan batas belanjamu, lalu centang langsung di HP saat belanja. Ceklis tersimpan otomatis di browser meski halaman ditutup.</p>
+					</div>
+				</div>
+
+				<div class="grocery-controls">
+					<div class="grocery-pills">
+						<span class="field-label">Porsi Masak:</span>
+						<button type="button" class="g-mode-btn is-active" data-gmode="kos-100">Anak Kos (1 Orang &bull; ~Rp 100 rb/mgg)</button>
+						<button type="button" class="g-mode-btn" data-gmode="keluarga-150">Pasangan / Keluarga (2–4 Orang &bull; ~Rp 150 rb/mgg)</button>
+					</div>
+					<div class="grocery-actions">
+						<span id="grocery-progress" class="progress-badge">0 / 0 item</span>
+						<button type="button" id="grocery-reset-btn" class="reset-btn">Reset Ceklis</button>
+					</div>
+				</div>
+
+				<div id="grocery-list" class="grocery-grid"></div>
+
+				<div class="grocery-summary-bar">
+					<div>
+						<span>Perkiraan Total Belanja Minggu Ini:</span>
+						<strong id="grocery-est-total">Rp 0</strong>
+					</div>
+					<div class="tool-links-footer">
+						<a href="/blog/daftar-menu-masakan-seminggu-hemat-100-ribu-untuk-keluarga">Menu Seminggu 100 Ribu</a>
+						<a href="/blog/cara-belanja-bulanan-hemat-untuk-anak-kos-modal-250-ribu">Belanja Anak Kos 250 Ribu</a>
+						<a href="/blog/tips-belanja-hemat-di-supermarket-hindari-7-jebakan-promo">Hindari 7 Jebakan Promo</a>
+					</div>
+				</div>
+			</div>
+
+			<!-- TAB 5: CEK KONDISI FINANSIAL 30 DETIK -->
+			<div id="panel-cek-kondisi" class="tool-panel" role="tabpanel" hidden>
+				<div class="panel-header">
+					<div>
+						<span class="panel-kicker">ALAT 05 &bull; DIAGNOSIS SANTAI</span>
+						<h2>Cek Kondisi Keuanganmu dalam 30 Detik</h2>
+						<p>Nggak perlu isi angka gaji kalau nggak nyaman. Pilih saja kondisi yang paling menggambarkan situasimu minggu ini.</p>
+					</div>
+				</div>
+
+				<div class="quiz-shell">
+					<div class="quiz-questions">
+						<div class="field-group">
+							<label for="q-pain" class="field-label">1. Masalah apa yang paling sering bikin kepikiran?</label>
+							<select id="q-pain" class="select-input">
+								<option value="habis">Gaji/uang bulanan sering tipis sebelum akhir bulan</option>
+								<option value="bocor">Sebenarnya cukup, tapi banyak bocor di jajan/promo/ongkir</option>
+								<option value="darurat">Belum punya dana darurat kalau ada kejadian mendadak</option>
+								<option value="invest">Tabungan sudah mulai ada, tapi bingung aman ditaruh di mana</option>
+							</select>
+						</div>
+
+						<div class="field-group">
+							<label for="q-debt" class="field-label">2. Bagaimana kondisi cicilan atau paylater saat ini?</label>
+							<select id="q-debt" class="select-input">
+								<option value="aman">Aman — nggak ada cicilan konsumtif yang membebani</option>
+								<option value="berat">Masih ada cicilan/paylater bulanan yang cukup menguras</option>
+							</select>
+						</div>
+
+						<div class="field-group">
+							<label for="q-food" class="field-label">3. Pola makan &amp; belanja sehari-hari sekarang?</label>
+							<select id="q-food" class="select-input">
+								<option value="pesan">Mayoritas beli matang / pesan lewat aplikasi</option>
+								<option value="masak">Sudah sering masak sendiri tapi belanja suka kebablasan</option>
+							</select>
+						</div>
+					</div>
+
+					<div id="quiz-output" class="quiz-result"></div>
+				</div>
+			</div>
+
+		</div>
+	</section>
+
+</Layout>
+
+<script is:inline>
+	(() => {
+		const fmtRp = (num) => 'Rp ' + Math.round(num).toLocaleString('id-ID');
+
+		// --- Tab navigation with hash sync ---
+		const tabButtons = document.querySelectorAll('.tool-tab');
+		const tabPanels = document.querySelectorAll('.tool-panel');
+
+		function activateTab(tabId, updateHash = false) {
+			tabButtons.forEach((btn) => {
+				const active = btn.getAttribute('data-tab') === tabId;
+				btn.classList.toggle('is-active', active);
+				btn.setAttribute('aria-selected', active ? 'true' : 'false');
+			});
+			tabPanels.forEach((panel) => {
+				const active = panel.id === 'panel-' + tabId;
+				panel.classList.toggle('is-active', active);
+				if (active) panel.removeAttribute('hidden');
+				else panel.setAttribute('hidden', '');
+			});
+			if (updateHash && history.replaceState) {
+				history.replaceState(null, '', '#' + tabId);
+			}
+		}
+
+		tabButtons.forEach((btn) => {
+			btn.addEventListener('click', () => {
+				activateTab(btn.getAttribute('data-tab'), true);
+			});
+		});
+
+		const initialHash = window.location.hash.replace('#', '');
+		const validTabs = ['peta-gaji', 'kebocoran', 'dana-darurat', 'belanja-hemat', 'cek-kondisi'];
+		if (validTabs.includes(initialHash)) {
+			activateTab(initialHash, false);
+		}
+
+		// Expose helper for quiz CTA jump
+		window.__hfJumpTab = (tabId) => {
+			activateTab(tabId, true);
+			window.scrollTo({ top: 180, behavior: 'smooth' });
+		};
+
+		// --- TOOL 1: PETA GAJI ---
+		const salaryInput = document.getElementById('salary-input');
+		const householdSelect = document.getElementById('household-select');
+		const presetBtns = document.querySelectorAll('.preset-btn');
+		const schemeBtns = document.querySelectorAll('.scheme-btn');
+		let currentScheme = '50-30-20';
+
+		const householdNotes = {
+			kos: {
+				needs: (amt) => `Untuk kos/listrik (${fmtRp(amt * 0.42)}), makan & dapur (${fmtRp(amt * 0.43)}), plus transport & kuota (${fmtRp(amt * 0.15)}).`,
+				wants: () => 'Untuk ngopi bareng teman, nonton, hobi, atau beli kebutuhan kecil tanpa rasa bersalah.',
+				save: () => 'Prioritaskan dulu 1 rekening terpisah untuk dana darurat sebelum melirik investasi.'
+			},
+			pasangan: {
+				needs: (amt) => `Untuk kontrakan/KPR & utilitas (${fmtRp(amt * 0.4)}), belanja dapur & makan (${fmtRp(amt * 0.4)}), serta transport (${fmtRp(amt * 0.2)}).`,
+				wants: () => 'Jatah makan di luar berdua, kado keluarga, dan hiburan akhir pekan.',
+				save: () => 'Bangun dana darurat keluarga 6–9x pengeluaran plus tabungan rencana bersama.'
+			},
+			keluarga: {
+				needs: (amt) => `Untuk rumah & tagihan (${fmtRp(amt * 0.35)}), belanja dapur keluarga (${fmtRp(amt * 0.4)}), dan sekolah/kebutuhan anak (${fmtRp(amt * 0.25)}).`,
+				wants: () => 'Rekreasi keluarga dan dana tak terduga sosial (kondangan, sumbangan).',
+				save: () => 'Dana darurat bertahap (target awal 3x, ideal 12x) dan proteksi dasar keluarga.'
+			}
+		};
+
+		function updateSalaryCalc() {
+			const salary = Math.max(0, Number(salaryInput.value) || 0);
+			const [nPct, wPct, sPct] = currentScheme.split('-').map(Number);
+			const needs = salary * (nPct / 100);
+			const wants = salary * (wPct / 100);
+			const save = salary * (sPct / 100);
+			const hh = householdNotes[householdSelect.value] || householdNotes.kos;
+
+			document.getElementById('salary-total-display').textContent = fmtRp(salary);
+			document.getElementById('bar-needs').style.width = nPct + '%';
+			document.getElementById('bar-wants').style.width = wPct + '%';
+			document.getElementById('bar-save').style.width = sPct + '%';
+
+			document.getElementById('label-needs').textContent = `Kebutuhan Wajib (${nPct}%)`;
+			document.getElementById('label-wants').textContent = `Keinginan & Jajan (${wPct}%)`;
+			document.getElementById('label-save').textContent = `Tabungan & Masa Depan (${sPct}%)`;
+
+			document.getElementById('val-needs').textContent = fmtRp(needs);
+			document.getElementById('val-wants').textContent = fmtRp(wants);
+			document.getElementById('val-save').textContent = fmtRp(save);
+
+			document.getElementById('sub-needs').textContent = hh.needs(needs);
+			document.getElementById('sub-wants').textContent = hh.wants();
+			document.getElementById('sub-save').textContent = hh.save();
+		}
+
+		presetBtns.forEach((btn) => {
+			btn.addEventListener('click', () => {
+				presetBtns.forEach((b) => b.classList.remove('is-selected'));
+				btn.classList.add('is-selected');
+				salaryInput.value = btn.getAttribute('data-salary');
+				updateSalaryCalc();
+			});
+		});
+
+		schemeBtns.forEach((btn) => {
+			btn.addEventListener('click', () => {
+				schemeBtns.forEach((b) => b.classList.remove('is-active'));
+				btn.classList.add('is-active');
+				currentScheme = btn.getAttribute('data-scheme');
+				updateSalaryCalc();
+			});
+		});
+
+		salaryInput.addEventListener('input', () => {
+			presetBtns.forEach((b) => b.classList.remove('is-selected'));
+			updateSalaryCalc();
+		});
+		householdSelect.addEventListener('change', updateSalaryCalc);
+
+		document.getElementById('copy-budget-btn').addEventListener('click', async (e) => {
+			const salary = Number(salaryInput.value) || 0;
+			const [nPct, wPct, sPct] = currentScheme.split('-').map(Number);
+			const text =
+				`Peta Gaji HidupFrugal (${fmtRp(salary)})\n` +
+				`- Kebutuhan Wajib (${nPct}%): ${fmtRp(salary * nPct / 100)}\n` +
+				`- Keinginan & Jajan (${wPct}%): ${fmtRp(salary * wPct / 100)}\n` +
+				`- Tabungan & Dana Darurat (${sPct}%): ${fmtRp(salary * sPct / 100)}\n` +
+				`Hitung ulang: https://www.hidupfrugal.web.id/alat-hemat#peta-gaji`;
+			try {
+				await navigator.clipboard.writeText(text);
+				e.target.textContent = 'Tersalin!';
+				setTimeout(() => { e.target.textContent = 'Salin Rencana'; }, 1800);
+			} catch {
+				e.target.textContent = 'Gagal salin';
+			}
+		});
+		updateSalaryCalc();
+
+		// --- TOOL 2: KEBOCORAN HALUS ---
+		const cPrice = document.getElementById('leak-coffee-price');
+		const cFreq = document.getElementById('leak-coffee');
+		const dPrice = document.getElementById('leak-delivery-price');
+		const dFreq = document.getElementById('leak-delivery');
+		const subRange = document.getElementById('leak-sub');
+		const impRange = document.getElementById('leak-impulse');
+
+		function updateLeakCalc() {
+			const cp = Math.max(0, Number(cPrice.value) || 0);
+			const cf = Number(cFreq.value) || 0;
+			const dp = Math.max(0, Number(dPrice.value) || 0);
+			const df = Number(dFreq.value) || 0;
+			const sub = Number(subRange.value) || 0;
+			const imp = Number(impRange.value) || 0;
+
+			document.getElementById('leak-coffee-val').textContent = `${fmtRp(cp)} × ${cf}x / mgg`;
+			document.getElementById('leak-delivery-val').textContent = `${fmtRp(dp)} × ${df}x / mgg`;
+			document.getElementById('leak-sub-val').textContent = `${fmtRp(sub)} / bln`;
+			document.getElementById('leak-impulse-val').textContent = `${fmtRp(imp)} / mgg`;
+
+			const monthly = ((cp * cf) + (dp * df) + imp) * 4.33 + sub;
+			const yearly = monthly * 12;
+			const fiveYearCash = monthly * 60;
+			const r = 0.05 / 12;
+			const fv5 = monthly > 0 ? monthly * ((Math.pow(1 + r, 60) - 1) / r) : 0;
+
+			document.getElementById('leak-month').textContent = `${fmtRp(monthly)} / bulan`;
+			document.getElementById('leak-year').textContent = fmtRp(yearly);
+			document.getElementById('leak-5year').textContent = fmtRp(fiveYearCash);
+			document.getElementById('leak-invest').textContent = fmtRp(fv5);
+
+			const halfSave = yearly / 2;
+			document.getElementById('leak-insight').innerHTML =
+				`Kamu <strong>nggak harus memotong semuanya jadi nol</strong>. Mengurangi setengahnya saja (misal bikin kopi sendiri 2 hari kerja dan lebih sering masak/ambil sendiri) langsung menyelamatkan sekitar <strong>${fmtRp(halfSave)}</strong> per tahun.`;
+		}
+
+		[cPrice, cFreq, dPrice, dFreq, subRange, impRange].forEach((el) => el.addEventListener('input', updateLeakCalc));
+		updateLeakCalc();
+
+		// --- TOOL 3: DANA DARURAT & TARGET NABUNG ---
+		const efExp = document.getElementById('ef-expense');
+		const efStatus = document.getElementById('ef-status');
+		const goalTarget = document.getElementById('goal-target');
+		const goalMonthly = document.getElementById('goal-monthly');
+		const goalPresets = document.querySelectorAll('.goal-preset-btn');
+
+		function updateEmergencyCalc() {
+			const exp = Math.max(0, Number(efExp.value) || 0);
+			const mult = Number(efStatus.value) || 6;
+			document.getElementById('ef-starter').textContent = fmtRp(exp * 3);
+			document.getElementById('ef-ideal').textContent = fmtRp(exp * mult);
+		}
+
+		function updateGoalCalc() {
+			const target = Math.max(0, Number(goalTarget.value) || 0);
+			const monthly = Math.max(10000, Number(goalMonthly.value) || 10000);
+			const months = Math.ceil(target / monthly);
+			const daily = monthly / 30;
+			const years = Math.floor(months / 12);
+			const remM = months % 12;
+			const durText = years > 0
+				? (remM > 0 ? `${years} Thn ${remM} Bln (${months} bln)` : `${years} Tahun (${months} bln)`)
+				: `${months} Bulan`;
+
+			document.getElementById('goal-duration').textContent = durText;
+			document.getElementById('goal-daily').textContent = `${fmtRp(daily)} / hari`;
+			document.getElementById('goal-note').textContent =
+				`Kalau nominal bulanan terasa berat di awal, coba potong jadi tantangan mingguan sebesar ${fmtRp(monthly / 4.33)} tiap kali baru gajian/dapat kiriman.`;
+		}
+
+		efExp.addEventListener('input', updateEmergencyCalc);
+		efStatus.addEventListener('change', updateEmergencyCalc);
+		goalTarget.addEventListener('input', () => {
+			goalPresets.forEach((b) => b.classList.remove('is-selected'));
+			updateGoalCalc();
+		});
+		goalMonthly.addEventListener('input', updateGoalCalc);
+		goalPresets.forEach((btn) => {
+			btn.addEventListener('click', () => {
+				goalPresets.forEach((b) => b.classList.remove('is-selected'));
+				btn.classList.add('is-selected');
+				goalTarget.value = btn.getAttribute('data-goal');
+				updateGoalCalc();
+			});
+		});
+		updateEmergencyCalc();
+		updateGoalCalc();
+
+		// --- TOOL 4: CHECKLIST BELANJA ---
+		const GROCERY_STORAGE = 'hf_grocery_checks_v1';
+		const groceryData = {
+			'kos-100': [
+				{
+					cat: 'Karbo & Pokok',
+					items: [
+						{ id: 'k1', name: 'Beras 2 kg (tahan 1–2 minggu)', price: 30000 },
+						{ id: 'k2', name: 'Telur ayam 1/2 kg (isi ±8 butir)', price: 15000 },
+						{ id: 'k3', name: 'Oatmeal / roti tawar gandum cadangan pagi', price: 16000 }
+					]
+				},
+				{
+					cat: 'Protein & Sayur Harian',
+					items: [
+						{ id: 'k4', name: 'Tempe 2 papan + tahu putih 1 bungkus', price: 14000 },
+						{ id: 'k5', name: 'Ayam fillet / dada 500 gr (dibagi 4–5 porsi)', price: 24000 },
+						{ id: 'k6', name: 'Sayur bayam, kangkung & wortel (3 ikat/bungkus)', price: 12000 }
+					]
+				},
+				{
+					cat: 'Bumbu Dasar Praktis',
+					items: [
+						{ id: 'k7', name: 'Bawang merah, bawang putih, cabai secukupnya', price: 10000 },
+						{ id: 'k8', name: 'Minyak goreng 500 ml / kecap & garam (stok bulanan)', price: 14000 }
+					]
+				}
+			],
+			'keluarga-150': [
+				{
+					cat: 'Karbohidrat & Protein Utama',
+					items: [
+						{ id: 'f1', name: 'Beras 5 kg (stok keluarga)', price: 72000 },
+						{ id: 'f2', name: 'Telur ayam negeri 1 kg', price: 29000 },
+						{ id: 'f3', name: 'Ayam potong 1 kg (bagi jadi ungkep & tumisan)', price: 38000 },
+						{ id: 'f4', name: 'Ikan tongkol / lele 500 gr + tempe tahu', price: 25000 }
+					]
+				},
+				{
+					cat: 'Sayur & Bumbu Dapur',
+					items: [
+						{ id: 'f5', name: 'Paket sayur sop, bayam, buncis, kol & tomat', price: 22000 },
+						{ id: 'f6', name: 'Bawang merah/putih, cabai, kunyit, daun salam', price: 18000 },
+						{ id: 'f7', name: 'Buah lokal musiman (pisang 1 sisir / pepaya)', price: 18000 }
+					]
+				}
+			]
+		};
+
+		let currentGMode = 'kos-100';
+		let checkedMap = {};
+		try {
+			checkedMap = JSON.parse(localStorage.getItem(GROCERY_STORAGE) || '{}') || {};
+		} catch {
+			checkedMap = {};
+		}
+
+		function saveGroceryState() {
+			try {
+				localStorage.setItem(GROCERY_STORAGE, JSON.stringify(checkedMap));
+			} catch { /* ignore storage restrictions */ }
+		}
+
+		function renderGrocery() {
+			const groups = groceryData[currentGMode];
+			const container = document.getElementById('grocery-list');
+			let totalItems = 0;
+			let checkedCount = 0;
+			let totalCost = 0;
+
+			container.innerHTML = groups.map((g) => {
+				const itemsHtml = g.items.map((item) => {
+					totalItems++;
+					totalCost += item.price;
+					const isChecked = !!checkedMap[item.id];
+					if (isChecked) checkedCount++;
+					return `
+						<label class="grocery-row ${isChecked ? 'is-checked' : ''}">
+							<input type="checkbox" data-gid="${item.id}" ${isChecked ? 'checked' : ''} />
+							<span class="g-name">${item.name}</span>
+							<span class="g-price">${fmtRp(item.price)}</span>
+						</label>
+					`;
+				}).join('');
+				return `
+					<div class="grocery-card">
+						<h3>${g.cat}</h3>
+						<div class="grocery-items">${itemsHtml}</div>
+					</div>
+				`;
+			}).join('');
+
+			document.getElementById('grocery-progress').textContent = `${checkedCount} / ${totalItems} item dibeli`;
+			document.getElementById('grocery-est-total').textContent = fmtRp(totalCost);
+
+			container.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+				cb.addEventListener('change', (ev) => {
+					const id = ev.target.getAttribute('data-gid');
+					checkedMap[id] = ev.target.checked;
+					saveGroceryState();
+					renderGrocery();
+				});
+			});
+		}
+
+		document.querySelectorAll('.g-mode-btn').forEach((btn) => {
+			btn.addEventListener('click', () => {
+				document.querySelectorAll('.g-mode-btn').forEach((b) => b.classList.remove('is-active'));
+				btn.classList.add('is-active');
+				currentGMode = btn.getAttribute('data-gmode');
+				renderGrocery();
+			});
+		});
+
+		document.getElementById('grocery-reset-btn').addEventListener('click', () => {
+			const groups = groceryData[currentGMode];
+			groups.forEach((g) => g.items.forEach((i) => { delete checkedMap[i.id]; }));
+			saveGroceryState();
+			renderGrocery();
+		});
+		renderGrocery();
+
+		// --- TOOL 5: CEK KONDISI FINANSIAL ---
+		const qPain = document.getElementById('q-pain');
+		const qDebt = document.getElementById('q-debt');
+		const qFood = document.getElementById('q-food');
+
+		const quizMap = {
+			habis: {
+				title: 'Fokus Minggu Ini: Buat Batas Aman Sejak Hari Pertama Gajian',
+				summary: 'Kalau uang habis sebelum akhir bulan, masalahnya hampir selalu bukan kurang niat—melainkan semua pos tercampur di satu rekening yang sama.',
+				steps: [
+					'Begitu gajian/kiriman masuk, pisahkan minimal 10% dulu ke rekening atau kantong khusus yang tidak tersentuh kartu debit utama.',
+					'Pakai skema 70/20/10 di Alat Peta Gaji supaya batas belanja mingguanmu langsung kelihatan angkanya.',
+					'Tentukan batas belanja dapur mingguan (misal Rp 100 rb–Rp 250 rb) dan pakai checklist pasar biar nggak beli di luar rencana.'
+				],
+				jumpTab: 'peta-gaji',
+				jumpLabel: 'Buka Kalkulator Peta Gaji',
+				links: [
+					{ title: 'Cara Mengatur Gaji 3 Juta untuk Belanja & Tabungan', url: '/blog/cara-mengatur-gaji-3-juta-untuk-belanja-bulanan-dan-tabungan' },
+					{ title: 'Tips Mengatur Keuangan Rumah Tangga Gaji UMR', url: '/blog/tips-mengatur-keuangan-rumah-tangga-dengan-gaji-umr' },
+					{ title: 'Belanja Bulanan Anak Kos Modal 250 Ribu', url: '/blog/cara-belanja-bulanan-hemat-untuk-anak-kos-modal-250-ribu' }
+				]
+			},
+			bocor: {
+				title: 'Fokus Minggu Ini: Tambal Kebocoran Ongkir & Jajan Impulsif',
+				summary: 'Kebocoran kecil justru lebih berbahaya daripada belanja besar karena otak kita nggak merasa sedang boros.',
+				steps: [
+					'Terapkan aturan tunggu 24 jam sebelum checkout keranjang belanja atau promo flash sale.',
+					'Hitung dulu biaya ongkir & kopi mingguanmu di Alat Kebocoran Halus untuk melihat potensi tabungan setahun.',
+					'Kurangi separuh frekuensi pesan antar, bukan memutus semua hiburan sekaligus.'
+				],
+				jumpTab: 'kebocoran',
+				jumpLabel: 'Cek Kebocoran Halusmu',
+				links: [
+					{ title: 'Hindari 7 Jebakan Promo Supermarket & Diskon', url: '/blog/tips-belanja-hemat-di-supermarket-hindari-7-jebakan-promo' },
+					{ title: 'Cara Menghemat Uang Belanja Tanpa Kelaparan', url: '/blog/cara-menghemat-uang-belanja-bulanan-tanpa-kelaparan' },
+					{ title: 'Gaya Hidup Minimalis untuk Hemat Uang', url: '/blog/cara-menerapkan-gaya-hidup-minimalis-untuk-hemat-uang' }
+				]
+			},
+			darurat: {
+				title: 'Fokus Minggu Ini: Bangun Bantalan Awal 3 Bulan Pengeluaran',
+				summary: 'Sebelum memikirkan imbal hasil tinggi, rasa tenang datang dari tahu kamu siap saat sakit, HP rusak, atau ada keperluan keluarga mendadak.',
+				steps: [
+					'Hitung dulu target realistis tahap awal (3x pengeluaran wajib bulanan) di Kalkulator Dana Darurat.',
+					'Taruh dana darurat di instrumen yang aman & gampang dicairkan (rekening terpisah atau reksadana pasar uang).',
+					'Otomatiskan transfer kecil tiap gajian walau mulai dari Rp 100.000/minggu.'
+				],
+				jumpTab: 'dana-darurat',
+				jumpLabel: 'Hitung Dana Daruratmu',
+				links: [
+					{ title: 'Tips Menabung Dana Darurat Masa Krisis', url: '/blog/tips-menabung-darurat-untuk-persiapan-masa-krisis' },
+					{ title: 'Cara Menabung 10 Juta dalam Setahun Konsisten', url: '/blog/cara-menabung-10-juta-dalam-setahun-secara-konsisten' },
+					{ title: 'Panduan Anggaran Metode 50/30/20', url: '/blog/panduan-membuat-anggaran-bulanan-metode-50-30-20' }
+				]
+			},
+			invest: {
+				title: 'Fokus Minggu Ini: Mulai dari Instrumen Rendah Risiko yang Diawasi OJK',
+				summary: 'Kalau kebutuhan wajib & dana darurat awal sudah aman, barulah uang dingin bisa mulai diputar pelan-pelan.',
+				steps: [
+					'Pastikan uang yang dipakai investasi benar-benar uang dingin (tidak akan dipakai dalam 6–12 bulan ke depan).',
+					'Mulai dari nominal kecil (Rp 50 ribu–Rp 100 ribu) di Reksadana Pasar Uang untuk kenalan dengan cara kerja imbal hasil.',
+					'Jangan tergiur janji profit harian atau investasi tanpa izin resmi OJK.'
+				],
+				jumpTab: 'dana-darurat',
+				jumpLabel: 'Simulasikan Target Tabungan',
+				links: [
+					{ title: 'Rekomendasi Investasi Reksadana Modal Kecil Pemula', url: '/blog/rekomendasi-investasi-reksadana-modal-kecil-untuk-pemula' },
+					{ title: 'Cara Menerapkan Gaya Hidup Frugal Living Pemula', url: '/blog/cara-menerapkan-gaya-hidup-frugal-living-untuk-pemula' },
+					{ title: 'Cara Menghemat Tagihan Listrik Rumah Tangga', url: '/blog/cara-menghemat-tagihan-listrik-bulanan-rumah-tangga' }
+				]
+			}
+		};
+
+		function updateQuiz() {
+			const pain = qPain.value;
+			const debt = qDebt.value;
+			const food = qFood.value;
+			const rec = quizMap[pain];
+
+			const extraTips = [];
+			if (debt === 'berat') {
+				extraTips.push('Catatan cicilan: tahan dulu mengambil paylater baru dan prioritaskan melunasi cicilan dengan bunga paling tinggi terlebih dahulu.');
+			}
+			if (food === 'pesan') {
+				extraTips.push('Pola makan: coba siapkan 2–3 menu simpel dari Checklist Belanja Mingguan untuk 3 hari kerja saja — biasanya langsung memangkas 30%–40% biaya makan.');
+			}
+
+			document.getElementById('quiz-output').innerHTML = `
+				<span class="result-caption">REKOMENDASI UNTUK KONDISIMU</span>
+				<h3>${rec.title}</h3>
+				<p class="quiz-summary">${rec.summary}</p>
+				<ul class="quiz-steps">
+					${rec.steps.map((s) => `<li>${s}</li>`).join('')}
+					${extraTips.map((e) => `<li class="extra-tip">${e}</li>`).join('')}
+				</ul>
+				<div class="quiz-actions">
+					<button type="button" class="btn-solid" onclick="window.__hfJumpTab('${rec.jumpTab}')">${rec.jumpLabel} &rarr;</button>
+				</div>
+				<div class="quiz-articles">
+					<span>Panduan yang paling pas kamu baca sekarang:</span>
+					<ul>
+						${rec.links.map((l) => `<li><a href="${l.url}">${l.title} &rarr;</a></li>`).join('')}
+					</ul>
+				</div>
+			`;
+		}
+
+		[qPain, qDebt, qFood].forEach((el) => el.addEventListener('change', updateQuiz));
+		updateQuiz();
+	})();
+</script>
+
+<style>
+	.tools-hero {
+		padding: 4.5rem 0 3rem;
+		background: linear-gradient(180deg, rgba(225, 240, 231, 0.55) 0%, var(--bg-color) 100%);
+		border-bottom: 1px solid var(--border-color);
+		text-align: center;
+	}
+
+	.tools-hero-inner {
+		max-width: 860px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 1.15rem;
+	}
+
+	.tools-pill {
+		font-size: 0.78rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		color: var(--accent);
+		background: var(--accent-light);
+		padding: 0.35rem 0.9rem;
+		border-radius: 9999px;
+	}
+
+	.tools-hero h1 {
+		font-size: clamp(2rem, 4vw, 3rem);
+		letter-spacing: -0.03em;
+	}
+
+	.tools-lead {
+		font-size: 1.08rem;
+		color: var(--text-secondary);
+		max-width: 680px;
+		line-height: 1.65;
+	}
+
+	.tools-tabs {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.6rem;
+		margin-top: 0.75rem;
+	}
+
+	.tool-tab {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		padding: 0.65rem 1.05rem;
+		border-radius: 9999px;
+		border: 1px solid var(--border-color);
+		background: var(--card-bg);
+		color: var(--text-secondary);
+		font-family: var(--font-sans);
+		font-size: 0.9rem;
+		font-weight: 600;
+		cursor: pointer;
+		transition: var(--transition);
+	}
+
+	.tool-tab:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+
+	.tool-tab.is-active {
+		background: var(--accent);
+		border-color: var(--accent);
+		color: #FFFFFF;
+		box-shadow: var(--shadow-sm);
+	}
+
+	.tools-workspace {
+		padding: 2.75rem 0 4rem;
+	}
+
+	.workspace-container {
+		max-width: 1020px;
+	}
+
+	.panel-header {
+		margin-bottom: 1.75rem;
+	}
+
+	.panel-kicker {
+		display: inline-block;
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		color: var(--accent-amber);
+		margin-bottom: 0.35rem;
+	}
+
+	.panel-header h2 {
+		font-size: clamp(1.5rem, 2.5vw, 2rem);
+		margin-bottom: 0.4rem;
+	}
+
+	.panel-header p {
+		color: var(--text-secondary);
+		max-width: 720px;
+	}
+
+	.tool-grid, .dual-tool-cols, .quiz-shell {
+		display: grid;
+		grid-template-columns: 1fr 1.15fr;
+		gap: 1.5rem;
+		align-items: start;
+	}
+
+	.dual-tool-cols {
+		grid-template-columns: 1fr 1fr;
+	}
+
+	.control-card, .result-card, .quiz-questions, .quiz-result, .grocery-card {
+		background: var(--card-bg);
+		border: 1px solid var(--border-color);
+		border-radius: 14px;
+		padding: 1.75rem;
+		box-shadow: var(--shadow-sm);
+	}
+
+	.control-card h3 {
+		font-size: 1.2rem;
+		margin-bottom: 1.15rem;
+		padding-bottom: 0.65rem;
+		border-bottom: 1px solid var(--border-color);
+	}
+
+	.field-group, .slider-group {
+		margin-bottom: 1.25rem;
+	}
+
+	.field-group:last-child, .slider-group:last-child {
+		margin-bottom: 0;
+	}
+
+	.field-label, .slider-head label {
+		display: block;
+		font-size: 0.88rem;
+		font-weight: 600;
+		color: var(--text-primary);
+		margin-bottom: 0.45rem;
+	}
+
+	.number-input, .select-input, .mini-input {
+		width: 100%;
+		padding: 0.72rem 0.9rem;
+		border-radius: 9px;
+		border: 1px solid #D1D7D2;
+		background: #FFFFFF;
+		font-family: var(--font-sans);
+		font-size: 0.98rem;
+		font-weight: 600;
+		color: var(--text-primary);
+	}
+
+	.number-input:focus, .select-input:focus, .mini-input:focus {
+		outline: 2px solid var(--accent-light);
+		border-color: var(--accent);
+	}
+
+	.preset-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+		margin-top: 0.6rem;
+	}
+
+	.preset-btn, .goal-preset-btn {
+		padding: 0.35rem 0.7rem;
+		border-radius: 9999px;
+		border: 1px solid var(--border-color);
+		background: var(--bg-color);
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: var(--text-secondary);
+		cursor: pointer;
+	}
+
+	.preset-btn.is-selected, .goal-preset-btn.is-selected {
+		background: var(--accent-light);
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+
+	.scheme-grid {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 0.55rem;
+	}
+
+	.scheme-btn {
+		padding: 0.65rem 0.5rem;
+		border-radius: 10px;
+		border: 1px solid var(--border-color);
+		background: var(--bg-color);
+		cursor: pointer;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.15rem;
+		transition: var(--transition);
+	}
+
+	.scheme-btn strong {
+		font-size: 0.9rem;
+		color: var(--text-primary);
+	}
+
+	.scheme-btn span {
+		font-size: 0.75rem;
+		color: var(--text-secondary);
+	}
+
+	.scheme-btn.is-active {
+		border-color: var(--accent);
+		background: var(--accent-light);
+	}
+
+	.scheme-btn.is-active strong {
+		color: var(--accent);
+	}
+
+	.result-top {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-start;
+		gap: 1rem;
+		margin-bottom: 1rem;
+	}
+
+	.result-caption {
+		display: block;
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.07em;
+		text-transform: uppercase;
+		color: var(--text-secondary);
+		margin-bottom: 0.2rem;
+	}
+
+	.result-big {
+		font-family: var(--font-display);
+		font-size: clamp(1.5rem, 2.8vw, 2rem);
+		font-weight: 800;
+		color: var(--accent);
+	}
+
+	.text-amber {
+		color: var(--accent-amber);
+	}
+
+	.text-emerald {
+		color: var(--accent);
+	}
+
+	.copy-btn, .reset-btn {
+		padding: 0.48rem 0.85rem;
+		border-radius: 8px;
+		border: 1px solid var(--accent);
+		background: #FFFFFF;
+		color: var(--accent);
+		font-size: 0.82rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.copy-btn:hover, .reset-btn:hover {
+		background: var(--accent);
+		color: #FFFFFF;
+	}
+
+	.alloc-bar {
+		display: flex;
+		height: 12px;
+		border-radius: 9999px;
+		overflow: hidden;
+		margin-bottom: 1.35rem;
+		background: #EEF2EF;
+	}
+
+	.seg-needs { background: #0F5132; transition: width 0.25s ease; }
+	.seg-wants { background: #D97706; transition: width 0.25s ease; }
+	.seg-save { background: #198754; transition: width 0.25s ease; }
+
+	.bucket-list {
+		display: flex;
+		flex-direction: column;
+		gap: 0.9rem;
+	}
+
+	.bucket-item {
+		padding: 0.9rem 1rem;
+		border-radius: 10px;
+		background: var(--bg-color);
+		border: 1px solid var(--border-color);
+	}
+
+	.bucket-head {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+		font-size: 0.92rem;
+		font-weight: 600;
+	}
+
+	.bucket-head strong {
+		margin-left: auto;
+		font-size: 1rem;
+		color: var(--text-primary);
+	}
+
+	.dot {
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		flex-shrink: 0;
+	}
+	.dot-needs { background: #0F5132; }
+	.dot-wants { background: #D97706; }
+	.dot-save { background: #198754; }
+
+	.bucket-sub {
+		font-size: 0.84rem;
+		color: var(--text-secondary);
+		margin-top: 0.35rem;
+		line-height: 1.5;
+	}
+
+	.tool-links-footer {
+		margin-top: 1.25rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--border-color);
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.65rem;
+		font-size: 0.84rem;
+	}
+
+	.tool-links-footer span {
+		color: var(--text-secondary);
+		font-weight: 500;
+	}
+
+	.tool-links-footer a {
+		color: var(--accent);
+		font-weight: 600;
+		background: var(--accent-light);
+		padding: 0.25rem 0.65rem;
+		border-radius: 6px;
+	}
+
+	.tool-links-footer a:hover {
+		background: var(--accent);
+		color: #FFFFFF;
+	}
+
+	.slider-head {
+		display: flex;
+		justify-content: space-between;
+		gap: 0.75rem;
+		align-items: baseline;
+		margin-bottom: 0.4rem;
+	}
+
+	.slider-head strong {
+		font-size: 0.85rem;
+		color: var(--accent);
+		white-space: nowrap;
+	}
+
+	.dual-inputs {
+		display: grid;
+		grid-template-columns: 120px 1fr;
+		gap: 0.75rem;
+		align-items: center;
+	}
+
+	.range-input {
+		width: 100%;
+		accent-color: var(--accent);
+	}
+
+	.stat-trio {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 0.75rem;
+		margin: 1rem 0 1.25rem;
+	}
+
+	.stat-box {
+		padding: 0.85rem;
+		border-radius: 10px;
+		background: var(--bg-color);
+		border: 1px solid var(--border-color);
+	}
+
+	.stat-box span {
+		display: block;
+		font-size: 0.75rem;
+		color: var(--text-secondary);
+		margin-bottom: 0.25rem;
+	}
+
+	.stat-box strong {
+		font-size: 0.98rem;
+		color: var(--text-primary);
+	}
+
+	.stat-highlight {
+		background: var(--accent-light);
+		border-color: rgba(15, 81, 50, 0.25);
+	}
+
+	.stat-highlight strong {
+		color: var(--accent);
+	}
+
+	.insight-box {
+		padding: 1rem;
+		border-left: 4px solid var(--accent-amber);
+		background: #FFFBEB;
+		border-radius: 0 10px 10px 0;
+		font-size: 0.92rem;
+		line-height: 1.55;
+		color: #78350F;
+	}
+
+	.disclaimer-tiny {
+		font-size: 0.76rem;
+		color: var(--text-secondary);
+		margin-top: 0.65rem;
+	}
+
+	.mini-result-panel {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.75rem;
+		padding: 1rem;
+		border-radius: 10px;
+		background: var(--bg-color);
+		border: 1px solid var(--border-color);
+		margin-top: 1rem;
+	}
+
+	.mini-result-panel span {
+		display: block;
+		font-size: 0.76rem;
+		color: var(--text-secondary);
+		margin-bottom: 0.2rem;
+	}
+
+	.mini-result-panel strong {
+		font-size: 1.08rem;
+	}
+
+	.panel-note {
+		font-size: 0.85rem;
+		color: var(--text-secondary);
+		margin-top: 0.85rem;
+		line-height: 1.55;
+	}
+
+	/* Grocery */
+	.grocery-controls {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 1rem;
+		margin-bottom: 1.25rem;
+	}
+
+	.grocery-pills {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.grocery-pills .field-label {
+		margin-bottom: 0;
+		margin-right: 0.25rem;
+	}
+
+	.g-mode-btn {
+		padding: 0.45rem 0.9rem;
+		border-radius: 9999px;
+		border: 1px solid var(--border-color);
+		background: #FFFFFF;
+		font-size: 0.84rem;
+		font-weight: 600;
+		color: var(--text-secondary);
+		cursor: pointer;
+	}
+
+	.g-mode-btn.is-active {
+		background: var(--accent);
+		border-color: var(--accent);
+		color: #FFFFFF;
+	}
+
+	.grocery-actions {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	.progress-badge {
+		font-size: 0.84rem;
+		font-weight: 700;
+		color: var(--accent);
+		background: var(--accent-light);
+		padding: 0.35rem 0.75rem;
+		border-radius: 9999px;
+	}
+
+	.grocery-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+		gap: 1.25rem;
+	}
+
+	.grocery-card h3 {
+		font-size: 1.05rem;
+		margin-bottom: 0.85rem;
+	}
+
+	.grocery-items {
+		display: flex;
+		flex-direction: column;
+		gap: 0.55rem;
+	}
+
+	.grocery-row {
+		display: flex;
+		align-items: center;
+		gap: 0.65rem;
+		padding: 0.65rem 0.75rem;
+		border-radius: 8px;
+		background: var(--bg-color);
+		border: 1px solid var(--border-color);
+		cursor: pointer;
+		font-size: 0.88rem;
+	}
+
+	.grocery-row input {
+		width: 17px;
+		height: 17px;
+		accent-color: var(--accent);
+		flex-shrink: 0;
+	}
+
+	.g-name {
+		flex: 1;
+	}
+
+	.g-price {
+		font-weight: 700;
+		color: var(--text-primary);
+		font-size: 0.82rem;
+	}
+
+	.grocery-row.is-checked {
+		opacity: 0.62;
+	}
+
+	.grocery-row.is-checked .g-name {
+		text-decoration: line-through;
+	}
+
+	.grocery-summary-bar {
+		margin-top: 1.25rem;
+		padding: 1.15rem 1.4rem;
+		border-radius: 12px;
+		background: var(--card-bg);
+		border: 1px solid var(--border-color);
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: 1rem;
+	}
+
+	.grocery-summary-bar strong {
+		font-size: 1.1rem;
+		color: var(--accent);
+		margin-left: 0.4rem;
+	}
+
+	.grocery-summary-bar .tool-links-footer {
+		margin-top: 0;
+		padding-top: 0;
+		border-top: none;
+	}
+
+	/* Quiz */
+	.quiz-result h3 {
+		font-size: 1.35rem;
+		margin-bottom: 0.5rem;
+	}
+
+	.quiz-summary {
+		color: var(--text-secondary);
+		margin-bottom: 1rem;
+	}
+
+	.quiz-steps {
+		margin-left: 1.2rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.55rem;
+		margin-bottom: 1.25rem;
+		font-size: 0.94rem;
+	}
+
+	.quiz-steps .extra-tip {
+		color: var(--accent-amber-hover);
+		font-weight: 500;
+	}
+
+	.btn-solid {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.72rem 1.2rem;
+		border-radius: 10px;
+		border: none;
+		background: var(--accent);
+		color: #FFFFFF;
+		font-family: var(--font-sans);
+		font-size: 0.92rem;
+		font-weight: 700;
+		cursor: pointer;
+	}
+
+	.btn-solid:hover {
+		background: var(--accent-hover);
+	}
+
+	.quiz-articles {
+		margin-top: 1.25rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--border-color);
+		font-size: 0.88rem;
+	}
+
+	.quiz-articles span {
+		display: block;
+		color: var(--text-secondary);
+		margin-bottom: 0.5rem;
+		font-weight: 600;
+	}
+
+	.quiz-articles ul {
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+	}
+
+	.quiz-articles a {
+		color: var(--accent);
+		font-weight: 600;
+	}
+
+	.quiz-articles a:hover {
+		text-decoration: underline;
+	}
+
+	@media (max-width: 860px) {
+		.tool-grid, .dual-tool-cols, .quiz-shell, .stat-trio {
+			grid-template-columns: 1fr;
+		}
+		.scheme-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

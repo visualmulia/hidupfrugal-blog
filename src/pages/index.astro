@@ -2,75 +2,225 @@
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 
-// Fetch and sort posts by date
 const posts = await getCollection('blog');
-const sortedPosts = posts.sort((a, b) => {
+const sortedPosts = [...posts].sort((a, b) => {
 	const dateA = new Date(a.data.date).getTime();
 	const dateB = new Date(b.data.date).getTime();
 	return dateB - dateA;
 });
 
-// Format date helper
+function estimateReadTime(body: string | undefined): number {
+	const words = (body || '').trim().split(/\s+/).filter(Boolean).length;
+	return Math.max(2, Math.ceil(words / 200));
+}
+
+function classifyPost(post: (typeof sortedPosts)[number]): { track: string; label: string } {
+	const text = `${post.slug} ${post.data.title} ${(post.data.tags || []).join(' ')}`.toLowerCase();
+
+	if (/gaji|anggaran|50-30-20|umr/.test(text)) {
+		return { track: 'gaji', label: 'Gaji & Anggaran' };
+	}
+	if (/belanja|menu|masakan|supermarket|listrik|dapur|kos/.test(text)) {
+		return { track: 'belanja', label: 'Belanja & Dapur' };
+	}
+	if (/menabung|darurat|investasi|reksadana|10-juta/.test(text)) {
+		return { track: 'tabungan', label: 'Tabungan & Investasi' };
+	}
+	return { track: 'mindset', label: 'Mindset Hemat' };
+}
+
+const enrichedPosts = sortedPosts.map((post) => {
+	const meta = classifyPost(post);
+	return {
+		post,
+		readMins: estimateReadTime(post.body),
+		track: meta.track,
+		categoryLabel: meta.label
+	};
+});
+
+const featuredEntry = enrichedPosts[0] || null;
+const gridEntries = enrichedPosts.slice(1);
+
 const formatDate = (dateStr: string | Date) => {
 	const options: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'long', day: 'numeric' };
 	return new Date(dateStr).toLocaleDateString('id-ID', options);
 };
 ---
 
-<Layout title="HidupFrugal - Cerdas Finansial & Gaya Hidup Hemat">
-	<!-- Hero Section -->
+<Layout title="HidupFrugal — Teman Ngobrol Soal Uang & Hidup Hemat">
+	<!-- Warm Sage Editorial Hero -->
 	<section class="hero">
+		<div class="hero-glow" aria-hidden="true"></div>
 		<div class="container hero-container">
-			<span class="hero-tag">FRUGAL LIVING & PERSONAL FINANCE</span>
-			<h1 class="hero-title">Cerdas Mengelola, Bijak Membelanjakan.</h1>
-			<p class="hero-subtitle">Mulai langkah kecil finansial Anda: temukan tips hemat belanja bulanan, panduan budgeting sederhana, cara menabung dana darurat, serta investasi pemula yang aman.</p>
+			<span class="hero-tag">Teman ngobrol soal uang sehari-hari.</span>
+			<h1 class="hero-title">Hidup hemat tanpa merasa tersiksa.</h1>
+			<p class="hero-subtitle">
+				Mau mengatur gaji pas-pasan, menekan uang belanja dapur, atau mengumpulkan dana darurat pelan-pelan? Di HidupFrugal, kamu bisa belajar lewat simulasi angka nyata yang langsung bisa dicoba.
+			</p>
+			<div class="hero-actions">
+				<a href="/alat-hemat" class="hero-btn-primary">Buka Alat Hemat Gratis &rarr;</a>
+				<a href="/alat-hemat#cek-kondisi" class="hero-btn-secondary">Cek Kondisi Keuangan (30 Detik)</a>
+			</div>
 		</div>
 	</section>
 
-	<!-- Blog Articles Grid Section -->
+	<!-- Quick Launch Strip: Alat Hemat -->
+	<section class="tools-strip" aria-label="Alat Hitung Keuangan Interaktif">
+		<div class="container">
+			<div class="strip-shell">
+				<div class="strip-head">
+					<div>
+						<span class="strip-kicker">COBA LANGSUNG TANPA EXCEL</span>
+						<h2>Pilih Alat Bantu Keuangan Hari Ini</h2>
+					</div>
+					<a href="/alat-hemat" class="strip-all-link">Buka semua alat &rarr;</a>
+				</div>
+				<div class="strip-cards">
+					<a href="/alat-hemat#peta-gaji" class="mini-tool-card">
+						<span class="mini-emoji">📊</span>
+						<div>
+							<strong>Peta Gaji &amp; Amplop</strong>
+							<span>Pecah gaji ke pos wajar</span>
+						</div>
+					</a>
+					<a href="/alat-hemat#kebocoran" class="mini-tool-card">
+						<span class="mini-emoji">☕</span>
+						<div>
+							<strong>Kebocoran Halus</strong>
+							<span>Hitung efek kopi &amp; ongkir</span>
+						</div>
+					</a>
+					<a href="/alat-hemat#dana-darurat" class="mini-tool-card">
+						<span class="mini-emoji">🛡️</span>
+						<div>
+							<strong>Dana Darurat</strong>
+							<span>Cek target aman &amp; nabung</span>
+						</div>
+					</a>
+					<a href="/alat-hemat#belanja-hemat" class="mini-tool-card">
+						<span class="mini-emoji">🛒</span>
+						<div>
+							<strong>Checklist Pasar</strong>
+							<span>Daftar belanja anti-boncos</span>
+						</div>
+					</a>
+					<a href="/alat-hemat#cek-kondisi" class="mini-tool-card">
+						<span class="mini-emoji">🧭</span>
+						<div>
+							<strong>Tes 30 Detik</strong>
+							<span>Cari langkah awalmu</span>
+						</div>
+					</a>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Interactive Topic Filter Bar -->
+	<section class="filter-section" aria-label="Saring artikel berdasarkan topik">
+		<div class="container">
+			<div class="filter-bar">
+				<div class="filter-pills" role="tablist">
+					<button type="button" class="filter-pill is-active" data-track="all">Semua ({enrichedPosts.length})</button>
+					<button type="button" class="filter-pill" data-track="gaji">Gaji &amp; Anggaran</button>
+					<button type="button" class="filter-pill" data-track="belanja">Belanja &amp; Dapur</button>
+					<button type="button" class="filter-pill" data-track="tabungan">Tabungan &amp; Investasi</button>
+					<button type="button" class="filter-pill" data-track="mindset">Mindset Hemat</button>
+				</div>
+				<span id="hf-count-label" class="filter-count">Menampilkan {enrichedPosts.length} panduan</span>
+			</div>
+		</div>
+	</section>
+
+	<!-- Featured + Article Grid -->
 	<section class="articles-section" id="articles">
 		<div class="container">
 			{sortedPosts.length === 0 ? (
 				<div class="no-posts">
 					<h3>Belum ada artikel yang diterbitkan.</h3>
-					<p>Artikel otomatis harian Anda akan muncul di sini segera setelah diterbitkan oleh robot.</p>
+					<p>Panduan terbaru akan segera muncul di sini.</p>
 				</div>
 			) : (
-				<div class="grid">
-					{sortedPosts.map((post) => (
-						<article class="card">
-							<a href={`/blog/${post.slug}`} class="card-link">
-								<div class="card-body">
+				<>
+					{featuredEntry && (
+						<article class="featured-card filterable-post" data-track={featuredEntry.track}>
+							<a href={`/blog/${featuredEntry.post.slug}`} class="featured-link">
+								<div class="featured-media">
+									{featuredEntry.post.data.featured_image ? (
+										<img src={featuredEntry.post.data.featured_image} alt={featuredEntry.post.data.title} loading="eager" />
+									) : (
+										<div class="media-fallback">HidupFrugal</div>
+									)}
+									<span class="featured-badge">PANDUAN TERBARU</span>
+								</div>
+								<div class="featured-body">
 									<div class="card-meta">
-										<span class="card-date">{formatDate(post.data.date)}</span>
-										<span class="card-dot">•</span>
-										<span class="card-author">{post.data.author}</span>
+										<span class="cat-pill">{featuredEntry.categoryLabel}</span>
+										<span class="card-dot">&bull;</span>
+										<span>{featuredEntry.readMins} mnt baca</span>
+										<span class="card-dot">&bull;</span>
+										<span>{formatDate(featuredEntry.post.data.date)}</span>
 									</div>
-									<h2 class="card-title">{post.data.title}</h2>
-									<p class="card-desc">
-										{post.data.description || post.body.slice(0, 140) + '...'}
+									<h2 class="featured-title">{featuredEntry.post.data.title}</h2>
+									<p class="featured-desc">
+										{featuredEntry.post.data.description || featuredEntry.post.body.slice(0, 175) + '...'}
 									</p>
-									<div class="card-tags">
-										{post.data.tags.map((tag) => (
-											<span class="tag">#{tag}</span>
-										))}
-									</div>
+									<span class="featured-cta">Baca Panduan Lengkap &rarr;</span>
 								</div>
 							</a>
 						</article>
-					))}
-				</div>
+					)}
+
+					<div class="grid">
+						{gridEntries.map(({ post, readMins, track, categoryLabel }) => (
+							<article class="card filterable-post" data-track={track}>
+								<a href={`/blog/${post.slug}`} class="card-link">
+									{post.data.featured_image && (
+										<div class="card-thumb">
+											<img src={post.data.featured_image} alt={post.data.title} loading="lazy" />
+										</div>
+									)}
+									<div class="card-body">
+										<div class="card-meta">
+											<span class="cat-pill">{categoryLabel}</span>
+											<span class="card-dot">&bull;</span>
+											<span>{readMins} mnt</span>
+											<span class="card-dot">&bull;</span>
+											<span>{formatDate(post.data.date)}</span>
+										</div>
+										<h3 class="card-title">{post.data.title}</h3>
+										<p class="card-desc">
+											{post.data.description || post.body.slice(0, 140) + '...'}
+										</p>
+										<div class="card-tags">
+											{post.data.tags.slice(0, 3).map((tag) => (
+												<span class="tag">#{tag}</span>
+											))}
+										</div>
+									</div>
+								</a>
+							</article>
+						))}
+					</div>
+				</>
 			)}
 		</div>
 	</section>
 
-	<!-- About Section -->
+	<!-- Humanis About Section -->
 	<section class="about-section" id="about">
 		<div class="container about-container">
 			<div class="about-card">
-				<h2>Tentang HidupFrugal</h2>
-				<p>HidupFrugal adalah portal informasi praktis gaya hidup hemat (*frugal living*) dan pengelolaan keuangan pribadi (*personal finance*). Kami hadir untuk membantu Anda mengoptimalkan anggaran bulanan, merancang tabungan masa depan, serta memberikan tips berbelanja cerdas demi finansial yang stabil dan merdeka.</p>
-				<a href="/about" class="about-more-link">Pelajari Visi, Misi & Standar Editorial Kami &rarr;</a>
+				<span class="about-kicker">KENAPA HIDUPFRUGAL DIBUAT</span>
+				<h2>Pelan-pelan Rapikan Keuangan, Tanpa Mengorbankan Kewarasan.</h2>
+				<p>
+					<em>Frugal living</em> bukan berarti hidup pelit atau melarang diri sendiri menikmati hasil kerja. Di HidupFrugal, kita bahas cara membelanjakan uang dengan sadar—dari menu makan Rp 100 ribu seminggu, mengatur gaji UMR, sampai menyiapkan dana darurat pertama—dengan bahasa yang membumi dan jujur.
+				</p>
+				<div class="about-links">
+					<a href="/alat-hemat" class="about-btn-primary">Coba 5 Alat Hemat &rarr;</a>
+					<a href="/about" class="about-more-link">Tentang Redaksi Kami &rarr;</a>
+				</div>
 			</div>
 		</div>
 	</section>
@@ -82,7 +232,7 @@ const formatDate = (dateStr: string | Date) => {
 		"@type": "WebSite",
 		"name": "HidupFrugal",
 		"url": "https://www.hidupfrugal.web.id",
-		"description": "Tips praktis gaya hidup hemat (frugal living), manajemen keuangan pribadi (personal finance), dan panduan investasi pemula.",
+		"description": "Teman ngobrol soal uang: panduan gaya hidup hemat yang realistis, simulasi gaji, dan dana darurat untuk keseharian.",
 		"publisher": {
 		  "@type": "Organization",
 		  "name": "HidupFrugal",
@@ -96,100 +246,419 @@ const formatDate = (dateStr: string | Date) => {
 	</script>
 </Layout>
 
+<script is:inline>
+	(() => {
+		const pills = document.querySelectorAll('.filter-pill');
+		const cards = document.querySelectorAll('.filterable-post');
+		const countEl = document.getElementById('hf-count-label');
+
+		pills.forEach((pill) => {
+			pill.addEventListener('click', () => {
+				const track = pill.getAttribute('data-track');
+				pills.forEach((p) => p.classList.remove('is-active'));
+				pill.classList.add('is-active');
+
+				let visible = 0;
+				cards.forEach((card) => {
+					const matches = track === 'all' || card.getAttribute('data-track') === track;
+					card.style.display = matches ? '' : 'none';
+					if (matches) visible++;
+				});
+				if (countEl) countEl.textContent = `Menampilkan ${visible} panduan`;
+			});
+		});
+	})();
+</script>
+
 <style>
 	/* Hero Section */
 	.hero {
-		padding: 7rem 0 5rem 0;
+		position: relative;
+		overflow: hidden;
+		padding: 5.5rem 0 4rem;
 		text-align: center;
+		border-bottom: 1px solid var(--border-color);
+	}
+
+	.hero-glow {
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(circle at 50% 0%, rgba(15, 81, 50, 0.11) 0%, rgba(217, 119, 6, 0.05) 45%, transparent 72%);
+		pointer-events: none;
 	}
 
 	.hero-container {
-		max-width: 800px;
+		position: relative;
+		max-width: 820px;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 1.25rem;
+		gap: 1.2rem;
 	}
 
 	.hero-tag {
-		font-family: var(--font-sans);
-		font-size: 0.85rem;
-		font-weight: 600;
+		font-size: 0.84rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
 		text-transform: uppercase;
-		letter-spacing: 1.5px;
 		color: var(--accent);
 		background-color: var(--accent-light);
-		padding: 0.3rem 0.8rem;
-		border-radius: 20px;
+		padding: 0.38rem 0.95rem;
+		border-radius: 9999px;
+		border: 1px solid rgba(15, 81, 50, 0.16);
 	}
 
 	.hero-title {
-		font-size: 3.5rem;
+		font-size: clamp(2.35rem, 5vw, 3.6rem);
 		font-weight: 800;
-		letter-spacing: -1.5px;
-		line-height: 1.15;
+		letter-spacing: -0.03em;
+		line-height: 1.12;
 	}
 
 	.hero-subtitle {
-		font-size: 1.2rem;
+		font-size: 1.14rem;
 		color: var(--text-secondary);
-		max-width: 650px;
+		max-width: 670px;
+		line-height: 1.65;
+	}
+
+	.hero-actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.85rem;
+		margin-top: 0.45rem;
+	}
+
+	.hero-btn-primary {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.85rem 1.45rem;
+		border-radius: 12px;
+		background: var(--accent);
+		color: #FFFFFF;
+		font-weight: 700;
+		font-size: 0.96rem;
+		box-shadow: var(--shadow-md);
+	}
+
+	.hero-btn-primary:hover {
+		background: var(--accent-hover);
+		transform: translateY(-2px);
+	}
+
+	.hero-btn-secondary {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.85rem 1.35rem;
+		border-radius: 12px;
+		background: var(--card-bg);
+		border: 1px solid var(--border-color);
+		color: var(--text-primary);
+		font-weight: 600;
+		font-size: 0.96rem;
+	}
+
+	.hero-btn-secondary:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+
+	/* Quick Tools Strip */
+	.tools-strip {
+		padding: 2rem 0 1rem;
+	}
+
+	.strip-shell {
+		background: var(--card-bg);
+		border: 1px solid var(--border-color);
+		border-radius: 16px;
+		padding: 1.4rem 1.6rem;
+		box-shadow: var(--shadow-sm);
+	}
+
+	.strip-head {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-end;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-bottom: 1.05rem;
+	}
+
+	.strip-kicker {
+		display: block;
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		color: var(--accent-amber);
+		margin-bottom: 0.15rem;
+	}
+
+	.strip-head h2 {
+		font-size: 1.25rem;
+	}
+
+	.strip-all-link {
+		font-size: 0.88rem;
+		font-weight: 700;
+		color: var(--accent);
+	}
+
+	.strip-cards {
+		display: grid;
+		grid-template-columns: repeat(5, 1fr);
+		gap: 0.75rem;
+	}
+
+	.mini-tool-card {
+		display: flex;
+		align-items: center;
+		gap: 0.65rem;
+		padding: 0.8rem 0.85rem;
+		border-radius: 11px;
+		background: var(--bg-color);
+		border: 1px solid var(--border-color);
+	}
+
+	.mini-tool-card:hover {
+		border-color: var(--accent);
+		background: var(--accent-light);
+		transform: translateY(-2px);
+	}
+
+	.mini-emoji {
+		font-size: 1.35rem;
+		flex-shrink: 0;
+	}
+
+	.mini-tool-card strong {
+		display: block;
+		font-size: 0.86rem;
+		color: var(--text-primary);
+		line-height: 1.25;
+	}
+
+	.mini-tool-card span {
+		display: block;
+		font-size: 0.75rem;
+		color: var(--text-secondary);
+		margin-top: 0.1rem;
+	}
+
+	/* Filter Bar */
+	.filter-section {
+		padding: 1.5rem 0 0.5rem;
+	}
+
+	.filter-bar {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 1rem;
+	}
+
+	.filter-pills {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.filter-pill {
+		padding: 0.45rem 0.95rem;
+		border-radius: 9999px;
+		border: 1px solid var(--border-color);
+		background: var(--card-bg);
+		color: var(--text-secondary);
+		font-family: var(--font-sans);
+		font-size: 0.86rem;
+		font-weight: 600;
+		cursor: pointer;
+		transition: var(--transition);
+	}
+
+	.filter-pill:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+
+	.filter-pill.is-active {
+		background: var(--accent);
+		border-color: var(--accent);
+		color: #FFFFFF;
+	}
+
+	.filter-count {
+		font-size: 0.84rem;
+		color: var(--text-secondary);
+		font-weight: 600;
+	}
+
+	/* Featured Story */
+	.articles-section {
+		padding: 1.5rem 0 2.5rem;
+	}
+
+	.featured-card {
+		background: var(--card-bg);
+		border: 1px solid var(--border-color);
+		border-radius: 16px;
+		overflow: hidden;
+		margin-bottom: 2.25rem;
+		box-shadow: var(--shadow-sm);
+		transition: var(--transition);
+	}
+
+	.featured-card:hover {
+		transform: translateY(-3px);
+		box-shadow: var(--shadow-lg);
+		border-color: rgba(15, 81, 50, 0.25);
+	}
+
+	.featured-link {
+		display: grid;
+		grid-template-columns: 1.08fr 1fr;
+		align-items: stretch;
+	}
+
+	.featured-media {
+		position: relative;
+		min-height: 290px;
+		background: var(--surface-soft);
+	}
+
+	.featured-media img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.featured-badge {
+		position: absolute;
+		top: 1rem;
+		left: 1rem;
+		padding: 0.3rem 0.75rem;
+		border-radius: 9999px;
+		background: rgba(15, 81, 50, 0.92);
+		color: #FFFFFF;
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+	}
+
+	.featured-body {
+		padding: 2.25rem;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 0.95rem;
+	}
+
+	.featured-title {
+		font-size: clamp(1.45rem, 2.3vw, 1.95rem);
+		line-height: 1.24;
+	}
+
+	.featured-card:hover .featured-title {
+		color: var(--accent);
+	}
+
+	.featured-desc {
+		color: var(--text-secondary);
+		font-size: 0.98rem;
 		line-height: 1.6;
 	}
 
-	/* Articles Grid */
-	.articles-section {
-		padding: 3rem 0;
+	.featured-cta {
+		font-size: 0.92rem;
+		font-weight: 700;
+		color: var(--accent);
+		margin-top: 0.25rem;
 	}
 
+	/* Grid Cards */
 	.grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-		gap: 2.5rem;
+		gap: 1.75rem;
 	}
 
 	.card {
 		background-color: var(--card-bg);
 		border: 1px solid var(--border-color);
-		border-radius: 8px;
+		border-radius: 14px;
 		overflow: hidden;
 		transition: var(--transition);
 		display: flex;
 		flex-direction: column;
+		box-shadow: var(--shadow-sm);
 	}
 
 	.card:hover {
 		transform: translateY(-4px);
 		box-shadow: var(--shadow-md);
-		border-color: #D5CFCE;
+		border-color: rgba(15, 81, 50, 0.25);
+	}
+
+	.card-link {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+	}
+
+	.card-thumb {
+		aspect-ratio: 16 / 10;
+		overflow: hidden;
+		background: var(--surface-soft);
+		border-bottom: 1px solid var(--border-color);
+	}
+
+	.card-thumb img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 0.35s ease;
+	}
+
+	.card:hover .card-thumb img {
+		transform: scale(1.03);
 	}
 
 	.card-body {
-		padding: 2.25rem;
+		padding: 1.5rem;
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
-		height: 100%;
+		gap: 0.75rem;
+		flex: 1;
 	}
 
 	.card-meta {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		font-size: 0.8rem;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+		font-size: 0.78rem;
 		color: var(--text-secondary);
-		font-weight: 500;
+		font-weight: 600;
+	}
+
+	.cat-pill {
+		color: var(--accent);
+		background: var(--accent-light);
+		padding: 0.16rem 0.55rem;
+		border-radius: 9999px;
+		font-weight: 700;
 	}
 
 	.card-dot {
-		font-size: 0.6rem;
+		font-size: 0.65rem;
 	}
 
 	.card-title {
-		font-size: 1.4rem;
+		font-size: 1.25rem;
 		font-weight: 700;
 		line-height: 1.3;
-		transition: var(--transition);
 	}
 
 	.card:hover .card-title {
@@ -198,8 +667,8 @@ const formatDate = (dateStr: string | Date) => {
 
 	.card-desc {
 		color: var(--text-secondary);
-		font-size: 0.95rem;
-		line-height: 1.5;
+		font-size: 0.92rem;
+		line-height: 1.55;
 		display: -webkit-box;
 		-webkit-line-clamp: 3;
 		-webkit-box-orient: vertical;
@@ -209,82 +678,124 @@ const formatDate = (dateStr: string | Date) => {
 	.card-tags {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
+		gap: 0.4rem;
 		margin-top: auto;
-		padding-top: 0.5rem;
+		padding-top: 0.4rem;
 	}
 
 	.tag {
-		font-size: 0.8rem;
-		font-weight: 500;
+		font-size: 0.76rem;
+		font-weight: 600;
+		color: var(--text-secondary);
+		background-color: var(--bg-color);
+		border: 1px solid var(--border-color);
+		padding: 0.14rem 0.5rem;
+		border-radius: 6px;
+	}
+
+	/* About Card */
+	.about-section {
+		padding: 2.5rem 0 1.5rem;
+	}
+
+	.about-card {
+		background: linear-gradient(135deg, #FFFFFF 0%, #EFF6F1 100%);
+		border: 1px solid var(--border-color);
+		border-radius: 16px;
+		padding: 3rem;
+		text-align: center;
+		max-width: 860px;
+		margin: 0 auto;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 1rem;
+		box-shadow: var(--shadow-sm);
+	}
+
+	.about-kicker {
+		font-size: 0.74rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		color: var(--accent-amber);
+	}
+
+	.about-card h2 {
+		font-size: clamp(1.5rem, 2.8vw, 2.05rem);
+	}
+
+	.about-card p {
+		font-size: 1.02rem;
+		color: var(--text-secondary);
+		max-width: 680px;
+		line-height: 1.7;
+	}
+
+	.about-links {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		align-items: center;
+		gap: 1.25rem;
+		margin-top: 0.4rem;
+	}
+
+	.about-btn-primary {
+		padding: 0.75rem 1.35rem;
+		border-radius: 10px;
+		background: var(--accent);
+		color: #FFFFFF;
+		font-weight: 700;
+		font-size: 0.92rem;
+	}
+
+	.about-btn-primary:hover {
+		background: var(--accent-hover);
+	}
+
+	.about-more-link {
+		font-size: 0.94rem;
+		font-weight: 700;
 		color: var(--accent);
-		background-color: var(--accent-light);
-		padding: 0.15rem 0.5rem;
-		border-radius: 4px;
+	}
+
+	.media-fallback {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 100%;
+		color: var(--accent);
+		font-family: var(--font-display);
+		font-size: 1.5rem;
+		font-weight: 800;
 	}
 
 	.no-posts {
 		text-align: center;
-		padding: 6rem 0;
+		padding: 4.5rem 1rem;
 		border: 1px dashed var(--border-color);
 		background-color: #FFFFFF;
-		border-radius: 8px;
-		color: var(--text-secondary);
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
+		border-radius: 12px;
 	}
 
-	/* About Section */
-	.about-section {
-		padding: 5rem 0;
-	}
-
-	.about-card {
-		background-color: #FFFFFF;
-		border: 1px solid var(--border-color);
-		border-radius: 8px;
-		padding: 3.5rem;
-		text-align: center;
-		max-width: 800px;
-		margin: 0 auto;
-		display: flex;
-		flex-direction: column;
-		gap: 1.25rem;
-	}
-
-	.about-card h2 {
-		font-size: 2rem;
-		letter-spacing: -0.5px;
-	}
-
-	.about-card p {
-		font-size: 1.05rem;
-		color: var(--text-secondary);
-		line-height: 1.7;
-	}
-
-	.about-more-link {
-		font-size: 1rem;
-		font-weight: 600;
-		color: var(--accent);
-		display: inline-flex;
-		align-items: center;
-		margin-top: 0.5rem;
-		transition: var(--transition);
-	}
-
-	.about-more-link:hover {
-		color: var(--accent-hover);
-		transform: translateX(4px);
-	}
-
-	@media (max-width: 768px) {
-		.hero-title {
-			font-size: 2.5rem;
+	@media (max-width: 960px) {
+		.strip-cards {
+			grid-template-columns: repeat(2, 1fr);
 		}
-		.about-card {
-			padding: 2rem;
+		.featured-link {
+			grid-template-columns: 1fr;
+		}
+		.featured-media {
+			min-height: 220px;
+		}
+	}
+
+	@media (max-width: 600px) {
+		.strip-cards {
+			grid-template-columns: 1fr;
+		}
+		.featured-body, .about-card {
+			padding: 1.5rem;
 		}
 	}
 </style>
