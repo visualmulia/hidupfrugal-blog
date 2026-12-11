@@ -1,12 +1,14 @@
 ---
-title: "Cara Menghemat Uang Belanja Dapur dan Makan Bulanan Tanpa Kelaparan"
-date: "2026-07-30"
-author: "Admin Frugal Living"
-featured_image: ""
+title: Cara Menghemat Uang Belanja Dapur dan Makan Bulanan Tanpa Kelaparan
+date: 2026-07-30
+author: Admin Frugal Living
+featured_image: /images/uploads/budget-friendly-indonesian-kitchen-spread-1.png
+description: Panduan praktis cara menghemat uang belanja dapur dan konsumsi
+  harian tanpa kelaparan. Trik meal prep, menu mingguan hemat, dan penyimpanan
+  bahan makanan tahan lama.
 tags:
-  - "belanja dapur hemat"
-  - "cara menghemat uang belanja"
-description: "Panduan praktis cara menghemat uang belanja dapur dan konsumsi harian tanpa kelaparan. Trik meal prep, menu mingguan hemat, dan penyimpanan bahan makanan tahan lama."
+  - belanja dapur hemat
+  - cara menghemat uang belanja
 ---
 
 Menghemat uang belanja konsumsi dan kebutuhan dapur sering kali dikhawatirkan akan membuat keluarga kelaparan atau kekurangan nutrisi penting. Padahal, dengan strategi *smart meal planning* dan kebiasaan belanja yang cerdas, Anda bisa tetap makan enak, kenyang, dan sehat tanpa menguras isi rekening.
